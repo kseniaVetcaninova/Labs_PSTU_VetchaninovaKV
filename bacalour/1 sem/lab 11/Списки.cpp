@@ -1,366 +1,474 @@
 #include <iostream>
-#include <windows.h>
 using namespace std;
 
-struct SNode 
+struct Node 
 {
     int data;
-    SNode* next;
+    Node* next;
+    Node(int v) { data = v; next = nullptr; }
 };
-void printSList(SNode* head) 
-{
-    if (!head) 
-    {
-        cout << "Список пуст." << endl;
-        return;
-    }
-    SNode* curr = head;
-    while (curr) 
-    {
-        cout << curr->data << " -> ";
-        curr = curr->next;
-    }
-    cout << "NULL" << endl;
-}
 
-void pushFrontS(SNode*& head, int val) 
+struct List 
 {
-    SNode* newNode = new SNode{ val, head };
-    head = newNode;
-}
+    Node* head;
+    Node* tail;
+    int size;
 
-void pushBackS(SNode*& head, int val) 
-{
-    SNode* newNode = new SNode{ val, nullptr };
-    if (!head) 
-    {
-        head = newNode;
-        return;
-    }
-    SNode* curr = head;
-    while (curr->next) curr = curr->next;
-    curr->next = newNode;
-}
+    List() { head = nullptr; tail = nullptr; size = 0; }
 
-void insertAtS(SNode*& head, int index, int val) 
-{
-    if (index <= 0 || !head) 
+    void pushfront(int n) 
     {
-        pushFrontS(head, val);
-        return;
-    }
-    SNode* curr = head;
-    for (int i = 0; i < index - 1 && curr->next; i++) 
-    {
-        curr = curr->next;
-    }
-    SNode* newNode = new SNode{ val, curr->next };
-    curr->next = newNode;
-}
-
-void insertBeforeValS(SNode*& head, int target, int val) 
-{
-    if (!head) return;
-    if (head->data == target) 
-    {
-        pushFrontS(head, val);
-        return;
-    }
-    SNode* curr = head;
-    while (curr->next && curr->next->data != target) 
-    {
-        curr = curr->next;
-    }
-    if (curr->next) 
-    {
-        SNode* newNode = new SNode{ val, curr->next };
-        curr->next = newNode;
-    }
-}
-
-void insertAfterValS(SNode* head, int target, int val) 
-{
-    SNode* curr = head;
-    while (curr && curr->data != target) 
-    {
-        curr = curr->next;
-    }
-    if (curr) 
-    {
-        SNode* newNode = new SNode{ val, curr->next };
-        curr->next = newNode;
-    }
-}
-
-void deleteKS(SNode*& head, int index, int k) 
-{
-    if (!head || k <= 0) return;
-    if (index <= 0) 
-    {
-        for (int i = 0; i < k && head; i++) 
+        Node* temp = new Node(n);
+        if (head == nullptr) 
         {
-            SNode* temp = head;
-            head = head->next;
-            delete temp;
+            head = tail = temp;
+        } else {
+            temp->next = head;
+            head = temp;
         }
-        return;
+        ++size;
     }
-    SNode* curr = head;
-    for (int i = 0; i < index - 1 && curr; i++) 
-    {
-        curr = curr->next;
-    }
-    if (!curr || !curr->next) return;
 
-    for (int i = 0; i < k && curr->next; i++) 
+    void pushback(int n) 
     {
-        SNode* temp = curr->next;
-        curr->next = temp->next;
-        delete temp;
-    }
-}
-
-void insertKS(SNode*& head, int index, int k, int baseVal) 
-{
-    for (int i = 0; i < k; i++) 
-    {
-        insertAtS(head, index + i, baseVal + i);
-    }
-}
-
-void insertionSortS(SNode*& head) 
-{
-    SNode* sorted = nullptr;
-    SNode* curr = head;
-    while (curr) {
-        SNode* next = curr->next;
-        if (!sorted || sorted->data >= curr->data) 
+        Node* temp = new Node(n);
+        if (head == nullptr) 
         {
-            curr->next = sorted;
-            sorted = curr;
+            head = tail = temp;
         } 
-        else {
-            SNode* temp = sorted;
-            while (temp->next && temp->next->data < curr->data) {
-                temp = temp->next;
-            }
-            curr->next = temp->next;
-            temp->next = curr;
+        else 
+        {
+            tail->next = temp;
+            tail = temp;
         }
-        curr = next;
+        ++size;
     }
-    head = sorted;
-}
-void clearSList(SNode*& head) 
-{
-    while (head) {
-        SNode* temp = head;
+
+    void popfront() 
+    {
+        if (head == nullptr) return;
+        Node* temp = head;
         head = head->next;
         delete temp;
+        --size;
+        if (head == nullptr) tail = nullptr;
     }
-}
+
+    void popback() 
+    {
+        if (head == nullptr) return;
+        if (head->next == nullptr) {
+            delete head;
+            head = tail = nullptr;
+            size = 0;
+            return;
+        }
+        Node* temp = head;
+        while (temp->next != tail) temp = temp->next;
+        delete tail;
+        tail = temp;
+        tail->next = nullptr;
+        --size;
+    }
+
+    Node* getAt(int k) 
+    {
+        if (k < 0 || k >= size) return nullptr;
+        Node* temp = head;
+        for (int i = 0; i < k; ++i) {
+            temp = temp->next;
+        }
+        return temp;
+    }
+
+    void incert(int k, int n) 
+    {
+        if (k < 0 || k > size) {
+            cout << "Некорректный индекс!" << endl;
+            return;
+        }
+        if (k == 0) { pushfront(n); return; }
+        if (k == size) { pushback(n); return; }
+
+        Node* element = getAt(k - 1);
+        Node* temp = new Node(n);
+        temp->next = element->next;
+        element->next = temp;
+        ++size;
+    }
+
+    void previncert(int k, int n) 
+    {
+        if (k < 0 || k >= size) 
+        {
+            cout << "Некорректный индекс!" << endl;
+            return;
+        }
+        incert(k, n); 
+    }
+
+    void postincert(int k, int n) 
+    {
+        if (k < 0 || k >= size) 
+        {
+            cout << "Некорректный индекс!" << endl;
+            return;
+        }
+        incert(k + 1, n); 
+    }
+
+    void deleter(int col, int ind) 
+    {
+        if (ind < 0 || ind >= size || col <= 0) 
+        {
+            cout << "Некорректные параметры удаления!" << endl;
+            return;
+        }
+        if (ind + col > size) col = size - ind; 
+        if (ind == 0) 
+        {
+            for (int i = 0; i < col; ++i) popfront();
+            return;
+        }
+
+        Node* prev = getAt(ind - 1);
+        Node* curr = prev->next;
+        for (int i = 0; i < col; ++i) 
+        {
+            Node* todel = curr;
+            curr = curr->next;
+            delete todel;
+            --size;
+        }
+        prev->next = curr;
+        if (curr == nullptr) tail = prev;
+    }
+
+    void newelements(int k, int ind) 
+    {
+        if (ind < 0 || ind > size || k <= 0) 
+        {
+            cout << "Некорректные параметры вставки!" << endl;
+            return;
+        }
+        cout << "Введите " << k << " элементов: ";
+        for (int i = 0; i < k; ++i) 
+        {
+            int n;
+            cin >> n;
+            incert(ind, n);
+            ++ind;
+        }
+    }
+
+    void sorter() 
+    {
+        if (head == nullptr || head->next == nullptr) return;
+        Node* sorted = nullptr;
+        Node* current = head;
+
+        while (current != nullptr) 
+        {
+            Node* nextNode = current->next;
+            if (sorted == nullptr || sorted->data >= current->data) 
+            {
+                current->next = sorted;
+                sorted = current;
+            } else {
+                Node* temp = sorted;
+                while (temp->next != nullptr && temp->next->data < current->data) 
+                {
+                    temp = temp->next;
+                }
+                current->next = temp->next;
+                temp->next = current;
+            }
+            current = nextNode;
+        }
+        head = sorted;
+        tail = head;
+        while (tail->next != nullptr) tail = tail->next;
+    }
+
+    void couter() 
+    {
+        if (head == nullptr) 
+        {
+            cout << "Список пуст" << endl;
+            return;
+        }
+        for (Node* i = head; i != nullptr; i = i->next) {
+            cout << i->data << " ";
+        }
+        cout << endl;
+    }
+
+    void del() {
+        while (head != nullptr) popfront();
+    }
+};
 
 
 struct DNode 
 {
     int data;
-    DNode* prev;
     DNode* next;
+    DNode* prev;
+    DNode(int v) { data = v; next = nullptr; prev = nullptr; }
 };
 
-void printDList(DNode* head) 
+struct DList 
 {
-    if (!head) 
+    DNode* head;
+    DNode* tail;
+    int size;
+
+    DList() { head = nullptr; tail = nullptr; size = 0; }
+
+    void pushfront(int n) 
     {
-        cout << "Список пуст." << endl;
-        return;
-    }
-    cout << "NULL <-> ";
-    DNode* curr = head;
-    while (curr) 
-    {
-        cout << curr->data << " <-> ";
-        curr = curr->next;
-    }
-    cout << "NULL" << endl;
-}
-
-void pushFrontD(DNode*& head, int val) 
-{
-    DNode* newNode = new DNode{ val, nullptr, head };
-    if (head) head->prev = newNode;
-    head = newNode;
-}
-
-void pushBackD(DNode*& head, int val) 
-{
-    if (!head) {
-        pushFrontD(head, val);
-        return;
-    }
-    DNode* curr = head;
-    while (curr->next) curr = curr->next;
-    DNode* newNode = new DNode{ val, curr, nullptr };
-    curr->next = newNode;
-}
-
-void insertAtD(DNode*& head, int index, int val) 
-{
-    if (index <= 0 || !head) {
-        pushFrontD(head, val);
-        return;
-    }
-    DNode* curr = head;
-    for (int i = 0; i < index - 1 && curr->next; i++) {
-        curr = curr->next;
-    }
-    DNode* newNode = new DNode{ val, curr, curr->next };
-    if (curr->next) curr->next->prev = newNode;
-    curr->next = newNode;
-}
-
-void insertBeforeValD(DNode*& head, int target, int val) 
-{
-    DNode* curr = head;
-    while (curr && curr->data != target) curr = curr->next;
-    if (!curr) return;
-    if (curr == head) 
-    {
-        pushFrontD(head, val);
-        return;
-    }
-    DNode* newNode = new DNode{ val, curr->prev, curr };
-    curr->prev->next = newNode;
-    curr->prev = newNode;
-}
-
-void insertAfterValD(DNode* head, int target, int val) 
-{
-    DNode* curr = head;
-    while (curr && curr->data != target) curr = curr->next;
-    if (!curr) return;
-    DNode* newNode = new DNode{ val, curr, curr->next };
-    if (curr->next) curr->next->prev = newNode;
-    curr->next = newNode;
-}
-
-void deleteKD(DNode*& head, int index, int k) 
-{
-    if (!head || k <= 0) return;
-    DNode* curr = head;
-    for (int i = 0; i < index && curr; i++) {
-        curr = curr->next;
-    }
-    for (int i = 0; i < k && curr; i++) 
-    {
-        DNode* toDelete = curr;
-        curr = curr->next;
-        if (toDelete->prev) toDelete->prev->next = toDelete->next;
-        else head = toDelete->next;
-        if (toDelete->next) toDelete->next->prev = toDelete->prev;
-        delete toDelete;
-    }
-}
-
-void insertKD(DNode*& head, int index, int k, int baseVal) 
-{
-    for (int i = 0; i < k; i++) {
-        insertAtD(head, index + i, baseVal + i);
-    }
-}
-
-void insertionSortD(DNode*& head) 
-{
-    if (!head || !head->next) return;
-    DNode* sorted = nullptr;
-    DNode* curr = head;
-    while (curr) 
-    {
-        DNode* next = curr->next;
-        curr->prev = curr->next = nullptr;
-        if (!sorted || sorted->data >= curr->data) 
-        {
-            curr->next = sorted;
-            if (sorted) sorted->prev = curr;
-            sorted = curr;
+        DNode* temp = new DNode(n);
+        if (head == nullptr) {
+            head = tail = temp;
+        } else {
+            temp->next = head;
+            head->prev = temp;
+            head = temp;
         }
-        else 
-        {
-            DNode* temp = sorted;
-            while (temp->next && temp->next->data < curr->data) {
-                temp = temp->next;
-            }
-            curr->next = temp->next;
-            if (temp->next) temp->next->prev = curr;
-            temp->next = curr;
-            curr->prev = temp;
-        }
-        curr = next;
+        ++size;
     }
-    head = sorted;
-}
 
-void clearDList(DNode*& head) 
-{
-    while (head) 
+    void pushback(int n) 
     {
+        DNode* temp = new DNode(n);
+        if (head == nullptr) {
+            head = tail = temp;
+        } else {
+            tail->next = temp;
+            temp->prev = tail;
+            tail = temp;
+        }
+        ++size;
+    }
+
+    void popfront() 
+    {
+        if (head == nullptr) return;
         DNode* temp = head;
         head = head->next;
+        if (head != nullptr) head->prev = nullptr;
+        else tail = nullptr;
         delete temp;
+        --size;
     }
+
+    void popback() 
+    {
+        if (tail == nullptr) return;
+        DNode* temp = tail;
+        tail = tail->prev;
+        if (tail != nullptr) tail->next = nullptr;
+        else head = nullptr;
+        delete temp;
+        --size;
+    }
+
+    DNode* getAt(int k) 
+    {
+        if (k < 0 || k >= size) return nullptr;
+        DNode* temp = head;
+        for (int i = 0; i < k; ++i) {
+            temp = temp->next;
+        }
+        return temp;
+    }
+
+    void incert(int k, int n) 
+    {
+        if (k < 0 || k > size) 
+        {
+            cout << "Некорректный индекс!" << endl;
+            return;
+        }
+        if (k == 0) { pushfront(n); return; }
+        if (k == size) { pushback(n); return; }
+
+        DNode* right = getAt(k);
+        DNode* left = right->prev;
+        DNode* temp = new DNode(n);
+
+        temp->prev = left;
+        temp->next = right;
+        left->next = temp;
+        right->prev = temp;
+        ++size;
+    }
+
+    void previncert(int k, int n) 
+    {
+        if (k < 0 || k >= size) {
+            cout << "Некорректный индекс!" << endl;
+            return;
+        }
+        incert(k, n);
+    }
+
+    void postincert(int k, int n) 
+    {
+        if (k < 0 || k >= size) {
+            cout << "Некорректный индекс!" << endl;
+            return;
+        }
+        incert(k + 1, n);
+    }
+    void deleter(int col, int ind) 
+    {
+        if (ind < 0 || ind >= size || col <= 0) {
+            cout << "Некорректные параметры удаления!" << endl;
+            return;
+        }
+        if (ind + col > size) col = size - ind;
+
+        DNode* curr = getAt(ind);
+        for (int i = 0; i < col; ++i) {
+            DNode* todel = curr;
+            curr = curr->next;
+            if (todel->prev != nullptr) todel->prev->next = todel->next;
+            else head = todel->next;
+            if (todel->next != nullptr) todel->next->prev = todel->prev;
+            else tail = todel->prev;
+            delete todel;
+            --size;
+        }
+    }
+
+    void newelements(int k, int ind) 
+    {
+        if (ind < 0 || ind > size || k <= 0) 
+        {
+            cout << "Некорректные параметры вставки!" << endl;
+            return;
+        }
+        cout << "Введите " << k << " элементов: ";
+        for (int i = 0; i < k; ++i) {
+            int n;
+            cin >> n;
+            incert(ind, n);
+            ++ind;
+        }
+    }
+
+    void sorter() {
+        if (head == nullptr || head->next == nullptr) return;
+        DNode* sorted = nullptr;
+        DNode* current = head;
+
+        while (current != nullptr) 
+        {
+            DNode* nextNode = current->next;
+            current->prev = current->next = nullptr;
+
+            if (sorted == nullptr) 
+            {
+                sorted = current;
+            } else if (sorted->data >= current->data) {
+                current->next = sorted;
+                sorted->prev = current;
+                sorted = current;
+            } else {
+                DNode* temp = sorted;
+                while (temp->next != nullptr && temp->next->data < current->data) {
+                    temp = temp->next;
+                }
+                current->next = temp->next;
+                if (temp->next != nullptr) temp->next->prev = current;
+                temp->next = current;
+                current->prev = temp;
+            }
+            current = nextNode;
+        }
+        head = sorted;
+        tail = head;
+        while (tail->next != nullptr) tail = tail->next;
+    }
+
+    void couter() 
+    {
+        if (head == nullptr) {
+            cout << "Список пуст" << endl;
+            return;
+        }
+        for (DNode* i = head; i != nullptr; i = i->next) {
+            cout << i->data << " ";
+        }
+        cout << endl;
 }
-
-
-int main() 
+void del() 
 {
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
-    cout << " 1. ОДНОНАПРАВЛЕННЫЙ СПИСОК " << endl;
-    SNode* sList = nullptr;
-    pushBackS(sList, 30);
-    pushBackS(sList, 10);
-    pushBackS(sList, 40);
-    pushBackS(sList, 20);
-    cout << "Исходный список: "; printSList(sList);
-    pushFrontS(sList, 5);
-    pushBackS(sList, 50);
-    insertAtS(sList, 2, 99);
-    cout << "После вставки в начало (5), конец (50) и по индексу 2 (99): "; printSList(sList);
-    insertBeforeValS(sList, 40, 35);
-    insertAfterValS(sList, 40, 45);
-    cout << "После вставки 35 ДО 40 и 45 ПОСЛЕ 40: "; printSList(sList);
-    deleteKS(sList, 1, 2);
-    cout << "После удаления 2 элементов с индекса 1: "; printSList(sList);
-    insertKS(sList, 1, 2, 70);
-    cout << "После добавления 2 элементов (70, 71) с индекса 1: "; printSList(sList);
-    insertionSortS(sList);
-    cout << "После сортировки вставками: "; printSList(sList);
-    clearSList(sList);
-    cout << "После очистки памяти: "; printSList(sList);
+while (head != nullptr) popfront();
+}
+};
 
-    cout << "2. ДВУНАПРАВЛЕННЫЙ СПИСОК " << endl;
-    DNode* dList = nullptr;
-    pushBackD(dList, 30);
-    pushBackD(dList, 10);
-    pushBackD(dList, 40);
-    pushBackD(dList, 20);
-    cout << "Исходный список: "; printDList(dList);
-    pushFrontD(dList, 5);
-    pushBackD(dList, 50);
-    insertAtD(dList, 2, 99);
-    cout << "После вставки в начало (5), конец (50) и по индексу 2 (99): "; printDList(dList);
+int main() {
+setlocale(LC_ALL, ".65001");
+int k, val, ind, col;
+cout << "=== ОДНОНАПРАВЛЕННЫЙ СПИСОК ===" << endl;
+List sList;
+cout << "Введите начальное количество элементов: ";
+cin >> k;
+cout << "Введите элементы: ";
+for (int i = 0; i < k; ++i) 
+{
+cin >> val;
+sList.pushback(val);
+}
+cout << "Исходный список: "; sList.couter();
+cout << "\nДобавление в начало (значение): "; cin >> val;
+sList.pushfront(val); sList.couter();
+cout << "Добавление в конец (значение): "; cin >> val;
+sList.pushback(val); sList.couter();
+cout << "Добавление по индексу (индекс значение): "; cin >> ind >> val;
+sList.incert(ind, val); sList.couter();
+cout << "Добавление ПЕРЕД индексом (индекс значение): "; cin >> ind >> val;
+sList.previncert(ind, val); sList.couter();
+cout << "Добавление ПОСЛЕ индексом (индекс значение): "; cin >> ind >> val;
+sList.postincert(ind, val); sList.couter();
+cout << "Удаление k элементов (количество индекс): "; cin >> col >> ind;
+sList.deleter(col, ind); sList.couter();
+cout << "Добавление k элементов (количество индекс): "; cin >> col >> ind;
+sList.newelements(col, ind); sList.couter();
+cout << "Сортировка методом вставки: ";
+sList.sorter(); sList.couter();
+sList.del();
+cout << "После удаления списка: "; sList.couter();
 
-    insertBeforeValD(dList, 40, 35);
-    insertAfterValD(dList, 40, 45);
-    cout << "После вставки 35 ДО 40 и 45 ПОСЛЕ 40: "; printDList(dList);
-
-    deleteKD(dList, 1, 2);
-    cout << "После удаления 2 элементов с индекса 1: "; printDList(dList);
-    insertKD(dList, 1, 2, 70);
-    cout << "После добавления 2 элементов (70, 71) с индекса 1: "; printDList(dList);
-    insertionSortD(dList);
-    cout << "После сортировки вставками: "; printDList(dList);
-    clearDList(dList);
-    cout << "После очистки памяти: "; printDList(dList);
-    return 0;
-    }
+cout << "\n=== ДВУНАПРАВЛЕННЫЙ СПИСОК ===" << endl;
+DList dList;
+cout << "Введите начальное количество элементов: ";
+cin >> k;
+cout << "Введите элементы: ";
+for (int i = 0; i < k; ++i) {
+cin >> val;
+dList.pushback(val);
+}
+cout << "Исходный список: "; dList.couter();
+cout << "\nДобавление в начало (значение): "; cin >> val;
+dList.pushfront(val); dList.couter();
+cout << "Добавление в конец (значение): "; cin >> val;
+dList.pushback(val); dList.couter();
+cout << "Добавление по индексу (индекс значение): "; cin >> ind >> val;
+dList.incert(ind, val); dList.couter();
+cout << "Добавление ПЕРЕД индексом (индекс значение): "; cin >> ind >> val;
+dList.previncert(ind, val); dList.couter();
+cout << "Добавление ПОСЛЕ индексом (индекс значение): "; cin >> ind >> val;
+dList.postincert(ind, val); dList.couter();
+cout << "Удаление k элементов (количество индекс): "; cin >> col >> ind;
+dList.deleter(col, ind); dList.couter();
+cout << "Добавление k элементов (количество индекс): "; cin >> col >> ind;
+dList.newelements(col, ind); dList.couter();
+cout << "Сортировка методом вставки: ";
+dList.sorter(); dList.couter();
+dList.del();
+cout << "После удаления списка: "; dList.couter();
+return 0;
+}
