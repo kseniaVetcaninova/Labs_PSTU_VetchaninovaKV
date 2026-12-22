@@ -1,112 +1,113 @@
 #include <iostream>
 using namespace std;
 
-struct Stack {
-    int* data;
-    int x;
-    int count; 
+struct Node 
+{
+    int data;
+    Node* next;
+    Node(int v) { data = v; next = nullptr; }
+};
 
-    Stack(int cap = 8)
+struct Stack 
+{
+    Node* top;
+    int size;
+
+    Stack() { top = nullptr; size = 0; }
+
+    void push(int n) 
     {
-        x = cap;
-        data = new int[x];
-        count = 0;
+        Node* temp = new Node(n);
+        temp->next = top;
+        top = temp;
+        ++size;
     }
 
-    ~Stack() { delete[] data; }
-
-    Stack(const Stack&) = delete;
-    Stack& operator=(const Stack&) = delete;
-
-    bool empty() const { return count == 0; }
-    int size() const { return count; }
-
-    void grow()
+    void pop() 
     {
-        int newCap = x * 2;
-        int* nd = new int[newCap];
-        for (int i = 0; i < count; ++i) nd[i] = data[i];
-        delete[] data;
-        data = nd;
-        x = newCap;
+        if (top == nullptr) return;
+        Node* temp = top;
+        top = top->next;
+        delete temp;
+        --size;
     }
 
-    void push(int n)
+    int peek() 
     {
-        if (count == x) grow();
-        data[count++] = n;
+        if (top == nullptr) return -1;
+        return top->data;
     }
-
-    void pop()
+    void incert(int k, int n) 
     {
-        if (empty()) return;
-        --count;
-    }
-
-    int top() const 
-    {
-        return data[count - 1];
-    }
-
-    int getAt(int k) const 
-    {
-        return data[k];
-    }
-
-    void couter() const 
-    {
-        for (int i = 0; i < count; ++i)
-            cout << data[i] << " ";
-        cout << endl;
-    }
-
-    void incert(int k, int n)
-    {
-        if (k < 0 || k > count)
+        if (k < 0 || k > size) 
         {
-            cout << "Incorrect index" << endl;
+            cout << "Некорректный индекс!" << endl;
             return;
         }
-        Stack tmp;                     
-        for (int i = count - 1; i >= k; --i)
+        Stack tempStack;
+        for (int i = 0; i < k; ++i) 
         {
-            tmp.push(data[i]);         
+            tempStack.push(peek());
             pop();
         }
-        push(n);                       
-        while (!tmp.empty())
+        push(n);
+        while (tempStack.top != nullptr) 
         {
-            push(tmp.top());
-            tmp.pop();
+            push(tempStack.peek());
+            tempStack.pop();
         }
     }
 
-    void deleter(int col, int ind)
+    void previncert(int k, int n) 
     {
-        if (ind < 0 || ind > count || col <= 0)
-        {
-            cout << "Incorrect parameters" << endl;
+        if (k < 0 || k >= size) {
+            cout << "Некорректный индекс!" << endl;
             return;
         }
-        if (ind + col > count) col = count - ind;
+        incert(k, n);
+    }
 
-        Stack tmp;
-        for (int i = count - 1; i > ind; --i)
+    void postincert(int k, int n) 
+    {
+        if (k < 0 || k >= size) {
+            cout << "Некорректный индекс!" << endl;
+            return;
+        }
+        incert(k + 1, n);
+    }
+
+    void deleter(int col, int ind) 
+    {
+        if (ind < 0 || ind >= size || col <= 0) {
+            cout << "Некорректные параметры удаления!" << endl;
+            return;
+        }
+        if (ind + col > size) col = size - ind;
+
+        Stack tempStack;
+        for (int i = 0; i < ind; ++i) 
         {
-            tmp.push(data[i]);
+            tempStack.push(peek());
             pop();
         }
-        for (int i = 0; i < col; ++i) pop();
-        while (!tmp.empty())
+        for (int i = 0; i < col; ++i) {
+            pop();
+        }
+        while (tempStack.top != nullptr) 
         {
-            push(tmp.top());
-            tmp.pop();
+            push(tempStack.peek());
+            tempStack.pop();
         }
     }
 
-    void newelements(int k, int ind)
+    void newelements(int k, int ind) 
     {
-        for (int i = 0; i < k; ++i)
+        if (ind < 0 || ind > size || k <= 0) {
+            cout << "Некорректные параметры вставки!" << endl;
+            return;
+        }
+        cout << "Введите " << k << " элементов: ";
+        for (int i = 0; i < k; ++i) 
         {
             int n;
             cin >> n;
@@ -115,75 +116,105 @@ struct Stack {
         }
     }
 
-    void sorter()
+    void sorter() 
     {
-        if (count < 2) return;
-        for (int i = 1; i < count; ++i)
+        if (top == nullptr || top->next == nullptr) return;
+        Stack sorted;
+        Stack buffer;
+        int step = 1;
+
+        cout << endl;
+        while (top != nullptr) 
         {
-            int key = data[i];
-            int j = i - 1;
-            while (j >= 0 && data[j] > key)
+            int currVal = peek();
+            pop();
+
+            while (sorted.top != nullptr && sorted.peek() > currVal) 
             {
-                data[j + 1] = data[j];
-                --j;
+                buffer.push(sorted.peek());
+                sorted.pop();
             }
-            data[j + 1] = key;
+            sorted.push(currVal);
+
+            while (buffer.top != nullptr) 
+            {
+                sorted.push(buffer.peek());
+                buffer.pop();
+            }
+
+            cout << "Шаг " << step++ << ": ";
+            for (Node* p = sorted.top; p != nullptr; p = p->next) cout << p->data << " ";
+            cout << "| ";
+            for (Node* p = top; p != nullptr; p = p->next) cout << p->data << " ";
+            cout << endl;
         }
-        for (int i = 0; i < count; ++i)
-            cout << data[i] << " ";
+        while (sorted.top != nullptr) {
+            buffer.push(sorted.peek());
+            sorted.pop();
+        }
+        while (buffer.top != nullptr) {
+            push(buffer.peek());
+            buffer.pop();
+        }
+        cout << "Итог: ";
+    }
+
+    void couter() 
+    {
+        if (top == nullptr) 
+        {
+            cout << "Стек пуст" << endl;
+            return;
+        }
+        for (Node* i = top; i != nullptr; i = i->next) {
+            cout << i->data << " ";
+        }
         cout << endl;
     }
 
-    void del()
-    {
-        count = 0;
+    void del() {
+        while (top != nullptr) pop();
     }
 };
 
-int main()
-{
+int main() {
     setlocale(LC_ALL, ".65001");
-    int k, ind, col; 
+    int k, val, ind, col;
+    Stack sStack;
+    cout << "Введите начальное количество элементов: ";
     cin >> k;
-    Stack s;
-    cout << "Ввод: ";
-    for (int i = 0; i < k; ++i)
-    {
-        int n;
-        cin >> n;
-        s.push(n);
+    cout << "Введите элементы: ";
+    for (int i = 0; i < k; ++i) {
+        cin >> val;
+        sStack.push(val);
     }
-    s.couter();
-    cout << endl << "Добавление элемента в начало: ";
-    cin >> k;
-    s.incert(0, k);
-    s.couter();
-    cout << endl << "Добавление элемента в конец: ";
-    cin >> k;
-    s.push(k);
-    s.couter();
-    cout << endl << "Добавление элемента по индексу: ";
-    cin >> ind >> k;
-    s.incert(ind, k);
-    s.couter();
-    cout << endl << "Добавление элемента перед элементом с индексом: ";
-    cin >> ind >> k;
-    s.incert(ind, k);
-    s.couter();
-    cout << endl << "Добавление элемента после элемента с индексом: ";
-    cin >> ind >> k;
-    s.incert(ind + 1, k);
-    s.couter();
-    cout << endl << "Удаление k элементов: ";
-    cin >> col >> ind;
-    s.deleter(col, ind);
-    s.couter();
-    cout << endl << "Добавление k элементов: ";
-    cin >> col >> ind;
-    s.newelements(col, ind);
-    s.couter();
-    cout << endl << "Отсортированный список по возрастанию: ";
-    s.sorter();
-    s.del();
+    cout << "Исходный стек (от вершины): "; sStack.couter();
+
+    cout << "\nДобавление на вершину (значение): "; cin >> val;
+    sStack.push(val); sStack.couter();
+
+    cout << "Удаление с вершины (pop): " << endl;
+    sStack.pop(); sStack.couter();
+
+    cout << "Добавление по индексу (индекс значение): "; cin >> ind >> val;
+    sStack.incert(ind, val); sStack.couter();
+
+    cout << "Добавление ПЕРЕД индексом (индекс значение): "; cin >> ind >> val;
+    sStack.previncert(ind, val); sStack.couter();
+
+    cout << "Добавление ПОСЛЕ индекса (индекс значение): "; cin >> ind >> val;
+    sStack.postincert(ind, val); sStack.couter();
+
+    cout << "Удаление k элементов (количество индекс): "; cin >> col >> ind;
+    sStack.deleter(col, ind); sStack.couter();
+
+    cout << "Добавление k элементов (количество индекс): "; cin >> col >> ind;
+    sStack.newelements(col, ind); sStack.couter();
+
+    cout << "Сортировка методом вставки: ";
+    sStack.sorter(); sStack.couter();
+
+    sStack.del();
+    cout << "После удаления стека: "; sStack.couter();
     return 0;
 }

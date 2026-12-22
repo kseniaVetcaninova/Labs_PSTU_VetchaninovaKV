@@ -166,7 +166,9 @@ struct List
         if (head == nullptr || head->next == nullptr) return;
         Node* sorted = nullptr;
         Node* current = head;
+        int step = 1;
 
+        cout << endl;
         while (current != nullptr) 
         {
             Node* nextNode = current->next;
@@ -184,10 +186,17 @@ struct List
                 temp->next = current;
             }
             current = nextNode;
+
+            cout << "Шаг " << step++ << ": ";
+            for (Node* p = sorted; p != nullptr; p = p->next) cout << p->data << " ";
+            cout << "| ";
+            for (Node* p = current; p != nullptr; p = p->next) cout << p->data << " ";
+            cout << endl;
         }
         head = sorted;
         tail = head;
         while (tail->next != nullptr) tail = tail->next;
+        cout << "Итог: ";
     }
 
     void couter() 
@@ -321,6 +330,7 @@ struct DList
         }
         incert(k + 1, n);
     }
+
     void deleter(int col, int ind) 
     {
         if (ind < 0 || ind >= size || col <= 0) {
@@ -362,7 +372,9 @@ struct DList
         if (head == nullptr || head->next == nullptr) return;
         DNode* sorted = nullptr;
         DNode* current = head;
+        int step = 1;
 
+        cout << endl;
         while (current != nullptr) 
         {
             DNode* nextNode = current->next;
@@ -386,10 +398,17 @@ struct DList
                 current->prev = temp;
             }
             current = nextNode;
+
+            cout << "Шаг " << step++ << ": ";
+            for (DNode* p = sorted; p != nullptr; p = p->next) cout << p->data << " ";
+            cout << "| ";
+            for (DNode* p = current; p != nullptr; p = p->next) cout << p->data << " ";
+            cout << endl;
         }
         head = sorted;
         tail = head;
         while (tail->next != nullptr) tail = tail->next;
+        cout << "Итог: ";
     }
 
     void couter() 
@@ -398,77 +417,76 @@ struct DList
             cout << "Список пуст" << endl;
             return;
         }
-        for (DNode* i = head; i != nullptr; i = i->next) {
-            cout << i->data << " ";
-        }
-        cout << endl;
+
+for (DNode* i = head; i != nullptr; i = i->next) {
+cout << i->data << " ";
 }
-void del() 
+cout << endl;
+}
+void del()
 {
-while (head != nullptr) popfront();
+    while (head != nullptr) popfront();
 }
 };
-
 int main() {
-setlocale(LC_ALL, ".65001");
-int k, val, ind, col;
-cout << "=== ОДНОНАПРАВЛЕННЫЙ СПИСОК ===" << endl;
-List sList;
-cout << "Введите начальное количество элементов: ";
-cin >> k;
-cout << "Введите элементы: ";
-for (int i = 0; i < k; ++i) 
-{
-cin >> val;
-sList.pushback(val);
-}
-cout << "Исходный список: "; sList.couter();
-cout << "\nДобавление в начало (значение): "; cin >> val;
-sList.pushfront(val); sList.couter();
-cout << "Добавление в конец (значение): "; cin >> val;
-sList.pushback(val); sList.couter();
-cout << "Добавление по индексу (индекс значение): "; cin >> ind >> val;
-sList.incert(ind, val); sList.couter();
-cout << "Добавление ПЕРЕД индексом (индекс значение): "; cin >> ind >> val;
-sList.previncert(ind, val); sList.couter();
-cout << "Добавление ПОСЛЕ индексом (индекс значение): "; cin >> ind >> val;
-sList.postincert(ind, val); sList.couter();
-cout << "Удаление k элементов (количество индекс): "; cin >> col >> ind;
-sList.deleter(col, ind); sList.couter();
-cout << "Добавление k элементов (количество индекс): "; cin >> col >> ind;
-sList.newelements(col, ind); sList.couter();
-cout << "Сортировка методом вставки: ";
-sList.sorter(); sList.couter();
-sList.del();
-cout << "После удаления списка: "; sList.couter();
-
-cout << "\n=== ДВУНАПРАВЛЕННЫЙ СПИСОК ===" << endl;
-DList dList;
-cout << "Введите начальное количество элементов: ";
-cin >> k;
-cout << "Введите элементы: ";
-for (int i = 0; i < k; ++i) {
-cin >> val;
-dList.pushback(val);
-}
-cout << "Исходный список: "; dList.couter();
-cout << "\nДобавление в начало (значение): "; cin >> val;
-dList.pushfront(val); dList.couter();
-cout << "Добавление в конец (значение): "; cin >> val;
-dList.pushback(val); dList.couter();
-cout << "Добавление по индексу (индекс значение): "; cin >> ind >> val;
-dList.incert(ind, val); dList.couter();
-cout << "Добавление ПЕРЕД индексом (индекс значение): "; cin >> ind >> val;
-dList.previncert(ind, val); dList.couter();
-cout << "Добавление ПОСЛЕ индексом (индекс значение): "; cin >> ind >> val;
-dList.postincert(ind, val); dList.couter();
-cout << "Удаление k элементов (количество индекс): "; cin >> col >> ind;
-dList.deleter(col, ind); dList.couter();
-cout << "Добавление k элементов (количество индекс): "; cin >> col >> ind;
-dList.newelements(col, ind); dList.couter();
-cout << "Сортировка методом вставки: ";
-dList.sorter(); dList.couter();
-dList.del();
-cout << "После удаления списка: "; dList.couter();
-return 0;
+    setlocale(LC_ALL, ".65001");
+    int k, val, ind, col;
+    cout << "=== ОДНОНАПРАВЛЕННЫЙ СПИСОК ===" << endl;
+    List sList;
+    cout << "Введите начальное количество элементов: ";
+    cin >> k;
+    cout << "Введите элементы: ";
+    for (int i = 0; i < k; ++i)
+    {
+    cin >> val;
+    sList.pushback(val);
+    }
+    cout << "Исходный список: "; sList.couter();
+    cout << "\nДобавление в начало (значение): "; cin >> val;
+    sList.pushfront(val); sList.couter();
+    cout << "Добавление в конец (значение): "; cin >> val;
+    sList.pushback(val); sList.couter();
+    cout << "Добавление по индексу (индекс значение): "; cin >> ind >> val;
+    sList.incert(ind, val); sList.couter();
+    cout << "Добавление ПЕРЕД индексом (индекс значение): "; cin >> ind >> val;
+    sList.previncert(ind, val); sList.couter();
+    cout << "Добавление ПОСЛЕ индексом (индекс значение): "; cin >> ind >> val;
+    sList.postincert(ind, val); sList.couter();
+    cout << "Удаление k элементов (количество индекс): "; cin >> col >> ind;
+    sList.deleter(col, ind); sList.couter();
+    cout << "Добавление k элементов (количество индекс): "; cin >> col >> ind;
+    sList.newelements(col, ind); sList.couter();
+    cout << "Сортировка методом вставки: ";
+    sList.sorter(); sList.couter();
+    sList.del();
+    cout << "После удаления списка: "; sList.couter();
+    cout << "\n=== ДВУНАПРАВЛЕННЫЙ СПИСОК ===" << endl;
+    DList dList;
+    cout << "Введите начальное количество элементов: ";
+    cin >> k;
+    cout << "Введите элементы: ";
+    for (int i = 0; i < k; ++i) {
+    cin >> val;
+    dList.pushback(val);
+    }
+    cout << "Исходный список: "; dList.couter();
+    cout << "\nДобавление в начало (значение): "; cin >> val;
+    dList.pushfront(val); dList.couter();
+    cout << "Добавление в конец (значение): "; cin >> val;
+    dList.pushback(val); dList.couter();
+    cout << "Добавление по индексу (индекс значение): "; cin >> ind >> val;
+    dList.incert(ind, val); dList.couter();
+    cout << "Добавление ПЕРЕД индексом (индекс значение): "; cin >> ind >> val;
+    dList.previncert(ind, val); dList.couter();
+    cout << "Добавление ПОСЛЕ индексом (индекс значение): "; cin >> ind >> val;
+    dList.postincert(ind, val); dList.couter();
+    cout << "Удаление k элементов (количество индекс): "; cin >> col >> ind;
+    dList.deleter(col, ind); dList.couter();
+    cout << "Добавление k элементов (количество индекс): "; cin >> col >> ind;
+    dList.newelements(col, ind); dList.couter();
+    cout << "Сортировка методом вставки: ";
+    dList.sorter(); dList.couter();
+    dList.del();
+    cout << "После удаления списка: "; dList.couter();
+    return 0;
 }
